@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Martingale PRO+</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: Arial;
+    background: #020617;
+    color: #e2e8f0;
+    text-align: center;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+input {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 6px;
+    border: none;
+}
+button {
+    padding: 10px 20px;
+    background: #22c55e;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 10px;
+    border: 1px solid #1e293b;
+}
+th {
+    background: #0f172a;
+}
+.alert {
+    margin-top: 15px;
+    font-weight: bold;
+}
+canvas {
+    margin-top: 30px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>📊 Martingale PRO+ (Gestão Completa)</h1>
+
+<div>
+Banca: <input type="number" id="banca" value="100"><br>
+Entrada Inicial: <input type="number" id="entrada" value="5"><br>
+Payout (%): <input type="number" id="payout" value="85"><br>
+Níveis: <input type="number" id="niveis" value="3"><br>
+<button onclick="calcular()">Calcular</button>
+</div>
+
+<div class="alert" id="alerta"></div>
+
+<table>
+<thead>
+<tr>
+<th>Nível</th>
+<th>Entrada</th>
+<th>Acumulado</th>
+<th>Lucro</th>
+</tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+
+<canvas id="grafico"></canvas>
+
+</div>
+
+<script>
+let chart;
+
+function calcular() {
+
+let banca = parseFloat(document.getElementById("banca").value);
+let entradaInicial = parseFloat(document.getElementById("entrada").value);
+let payout = parseFloat(document.getElementById("payout").value) / 100;
+let niveis = parseInt(document.getElementById("niveis").value);
+
+let tabela = document.getElementById("tabela");
+let alerta = document.getElementById("alerta");
+
+tabela.innerHTML = "";
+
+let acumulado = 0;
+let dados = [];
+
+for (let i = 0; i <= niveis; i++) {
+
+let entrada = i === 0 ? entradaInicial : (acumulado + entradaInicial) / payout;
+
+acumulado += entrada;
+let lucro = entrada * payout;
+
+dados.push(acumulado);
+
+tabela.innerHTML += `
+<tr>
+<td>${i}</td>
+<td>R$ ${entrada.toFixed(2)}</td>
+<td>R$ ${acumulado.toFixed(2)}</td>
+<td>R$ ${lucro.toFixed(2)}</td>
+</tr>
+`;
+}
+
+// ALERTA DE RISCO
+if (acumulado > banca) {
+alerta.innerHTML = "⚠️ RISCO: Banca insuficiente!";
+alerta.style.color = "red";
+} else {
+alerta.innerHTML = "✅ Banca segura";
+alerta.style.color = "#22c55e";
+}
+
+// GRÁFICO
+if (chart) chart.destroy();
+
+chart = new Chart(document.getElementById("grafico"), {
+type: 'line',
+data: {
+labels: dados.map((_, i) => "Nível " + i),
+datasets: [{
+label: 'Evolução do Risco',
+data: dados
+}]
+}
+});
+}
+</script>
+
+</body>
+</html>
